@@ -1,0 +1,205 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-mist text-pine-950 antialiased;
+}
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-jade-600;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-jade-600 text-white hover:bg-jade-700;
+  }
+  .btn-ghost {
+    @apply btn border border-pine-900/15 bg-white text-pine-900 hover:bg-jade-50;
+  }
+  .btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-red-700;
+  }
+  .icon-btn {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-md text-pine-700 hover:bg-jade-50 hover:text-jade-700;
+  }
+  .input {
+    @apply w-full rounded-lg border border-pine-900/15 bg-white px-3 py-2 text-sm placeholder:text-pine-900/40 focus:border-jade-600 focus:outline-none focus:ring-2 focus:ring-jade-600/20;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium text-pine-800;
+  }
+  .panel {
+    @apply rounded-xl border border-pine-900/10 bg-white;
+  }
+  .th {
+    @apply px-4 py-3 text-left text-xs font-semibold text-pine-700 whitespace-nowrap;
+  }
+  .td {
+    @apply px-4 py-3 text-sm;
+  }
+  .skeleton {
+    @apply animate-pulse rounded bg-pine-900/10;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@layer components {
+  .auth-page {
+    @apply grid min-h-screen lg:grid-cols-2;
+  }
+  .auth-decoration {
+    @apply relative hidden overflow-hidden bg-pine-900 px-10 py-10 text-white lg:flex lg:flex-col lg:justify-between;
+  }
+  .orb {
+    @apply absolute rounded-full blur-3xl;
+  }
+  .orb-one {
+    @apply -left-16 top-20 h-56 w-56 bg-jade-500/30;
+  }
+  .orb-two {
+    @apply bottom-16 right-10 h-72 w-72 bg-amber2/20;
+  }
+  .auth-brand,
+  .mobile-brand {
+    @apply relative z-10 flex items-center gap-3 font-display text-2xl font-semibold;
+  }
+  .brand-mark {
+    @apply grid h-11 w-11 place-items-center rounded-xl bg-amber2 text-pine-950;
+  }
+  .brand-light {
+    @apply text-jade-100;
+  }
+  .auth-message {
+    @apply relative z-10 max-w-md;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold tracking-[0.22em] text-jade-100/80;
+  }
+  .auth-message h1 {
+    @apply mt-4 font-display text-5xl font-semibold leading-tight;
+  }
+  .auth-message h1 em {
+    @apply not-italic text-amber2;
+  }
+  .auth-message p {
+    @apply mt-5 text-base leading-7 text-white/75;
+  }
+  .auth-proof {
+    @apply mt-8 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white/85;
+  }
+  .auth-footer {
+    @apply relative z-10 text-sm text-white/55;
+  }
+  .auth-form-wrap {
+    @apply flex items-center justify-center px-4 py-10 sm:px-8;
+  }
+  .auth-form-card {
+    @apply w-full max-w-md rounded-2xl border border-pine-900/10 bg-white p-6 shadow-sm sm:p-8;
+  }
+  .mobile-brand {
+    @apply mb-8 text-pine-900 lg:hidden;
+  }
+  .mobile-brand .brand-mark {
+    @apply h-10 w-10;
+  }
+  .form-heading .eyebrow {
+    @apply text-jade-700;
+  }
+  .form-heading h2 {
+    @apply mt-3 font-display text-3xl font-semibold text-pine-950;
+  }
+  .form-heading p {
+    @apply mt-2 text-sm leading-6 text-pine-800/75;
+  }
+  .auth-tabs {
+    @apply mt-6 grid grid-cols-2 gap-2 rounded-xl bg-mist p-1;
+  }
+  .auth-tabs button {
+    @apply rounded-lg px-3 py-2 text-sm font-medium text-pine-800/70 transition-colors;
+  }
+  .auth-tabs button.active {
+    @apply bg-white text-pine-950 shadow-sm;
+  }
+  .auth-fields {
+    @apply mt-6 space-y-4;
+  }
+  .auth-fields label {
+    @apply block text-sm font-medium text-pine-800;
+  }
+  .input-icon {
+    @apply relative mt-1.5;
+  }
+  .input-icon > svg:first-child {
+    @apply pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pine-700/45;
+  }
+  .input-icon input {
+    @apply input pl-10 pr-10;
+  }
+  .eye-btn {
+    @apply absolute right-3 top-1/2 -translate-y-1/2 text-pine-700/55 hover:text-pine-900;
+  }
+  .error-box {
+    @apply rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700;
+  }
+  .primary-btn {
+    @apply btn bg-jade-600 text-white hover:bg-jade-700;
+  }
+  .auth-submit {
+    @apply mt-2 w-full py-2.5;
+  }
+  .auth-note {
+    @apply mt-5 flex items-center justify-center gap-2 text-xs text-pine-800/60;
+  }
+  .back-home {
+    @apply mt-4 block text-center text-sm font-medium text-jade-700 hover:text-jade-600;
+  }
+}
+.google-btn {
+  @apply mt-6 flex w-full items-center justify-center gap-3 rounded-lg border border-pine-900/15 bg-white px-4 py-2.5 text-sm font-medium text-pine-900 transition-colors hover:bg-mist disabled:cursor-not-allowed disabled:opacity-60;
+}
+.auth-divider {
+  @apply relative mt-5 text-center;
+}
+.auth-divider::before {
+  content: "";
+  @apply absolute left-0 top-1/2 h-px w-full bg-pine-900/10;
+}
+.auth-divider span {
+  @apply relative bg-white px-3 text-xs text-pine-800/55;
+}
+
+.role-pick {
+  @apply mt-5;
+}
+.role-pick-label {
+  @apply mb-2 block text-sm font-medium text-pine-800;
+}
+.role-pick-grid {
+  @apply grid grid-cols-2 gap-3;
+}
+.role-card {
+  @apply flex flex-col items-start rounded-xl border border-pine-900/10 bg-white p-3 text-left transition-colors hover:border-jade-500/40 hover:bg-jade-50/40;
+}
+.role-card.active {
+  @apply border-jade-600 bg-jade-50 ring-2 ring-jade-600/15;
+}
+.role-icon {
+  @apply mb-2 grid h-9 w-9 place-items-center rounded-lg bg-mist text-pine-800;
+}
+.role-card.active .role-icon {
+  @apply bg-jade-600 text-white;
+}
+.role-name {
+  @apply text-sm font-semibold text-pine-950;
+}
+.role-desc {
+  @apply mt-1 text-xs leading-5 text-pine-800/65;
+}
