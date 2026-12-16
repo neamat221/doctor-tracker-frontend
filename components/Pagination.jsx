@@ -8,7 +8,7 @@ export default function Pagination({ meta, onChange }) {
   return (
     <div className="flex flex-col items-center justify-between gap-3 border-t border-pine-900/10 px-4 py-3 text-sm sm:flex-row">
       <p className="text-pine-700">
-        Showing {start}–{end} of {total}
+        Showing {start} – {end} of {total}
       </p>
       <div className="flex items-center gap-2">
         <button

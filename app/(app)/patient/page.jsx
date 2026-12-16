@@ -16,6 +16,7 @@ import {
   CalendarDays,
   ClipboardList,
   Send,
+  Activity,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { fmtDate } from "@/lib/hooks";
@@ -25,19 +26,19 @@ const STATUS_STYLES = {
   approved: {
     label: "Approved",
     icon: CheckCircle2,
-    badge: "bg-green-100 text-green-700",
+    badge: "bg-green-100 text-green-700 ring-green-200",
     banner: "border-green-200 bg-green-50 text-green-800",
   },
   pending: {
     label: "Pending",
     icon: Clock,
-    badge: "bg-amber-100 text-amber-800",
+    badge: "bg-amber-100 text-amber-800 ring-amber-200",
     banner: "border-amber-200 bg-amber-50 text-amber-800",
   },
   rejected: {
     label: "Rejected",
     icon: XCircle,
-    badge: "bg-red-100 text-red-700",
+    badge: "bg-red-100 text-red-700 ring-red-200",
     banner: "border-red-200 bg-red-50 text-red-700",
   },
 };
@@ -61,7 +62,7 @@ function StatusBadge({ status }) {
   const Icon = style.icon;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${style.badge}`}
+      className={`status-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold capitalize ring-1 ring-inset ${style.badge}`}
     >
       <Icon size={12} /> {style.label}
     </span>
@@ -102,52 +103,59 @@ function StatusTracker({ status }) {
   };
 
   return (
-    <div className="flex items-start">
-      {steps.map((step, i) => {
-        const Icon = step.icon;
-        const filled = ["done", "approved", "rejected"].includes(step.variant);
-        return (
-          <Fragment key={step.title}>
-            <div className="flex w-20 shrink-0 flex-col items-center gap-1 text-center sm:w-28">
-              <span
-                className={`grid h-8 w-8 place-items-center rounded-full border ${circle[step.variant]}`}
-              >
-                {filled ? (
-                  <CheckCircle2 size={15} />
-                ) : step.variant === "active" ? (
-                  <Clock size={15} />
-                ) : Icon ? (
-                  <Icon size={15} />
-                ) : (
-                  <span className="text-xs font-semibold">{i + 1}</span>
-                )}
-              </span>
-              <span className="text-[11px] font-semibold leading-tight text-pine-900 sm:text-xs">
-                {step.title}
-              </span>
-              <span className="text-[10px] leading-tight text-pine-700 sm:text-[11px]">
-                {step.hint}
-              </span>
-            </div>
-            {i < steps.length - 1 && (
-              <span
-                className={`mt-4 h-0.5 flex-1 rounded-full ${line[steps[i].variant]}`}
-              />
-            )}
-          </Fragment>
-        );
-      })}
+    <div className="rounded-2xl border border-pine-900/10 bg-mist/40 p-4">
+      <div className="flex items-start">
+        {steps.map((step, i) => {
+          const Icon = step.icon;
+          const filled = ["done", "approved", "rejected"].includes(step.variant);
+          return (
+            <Fragment key={step.title}>
+              <div className="flex w-20 shrink-0 flex-col items-center gap-1 text-center sm:w-28">
+                <span
+                  className={`grid h-9 w-9 place-items-center rounded-full border shadow-sm ${circle[step.variant]}`}
+                >
+                  {filled ? (
+                    <CheckCircle2 size={15} />
+                  ) : step.variant === "active" ? (
+                    <Clock size={15} />
+                  ) : Icon ? (
+                    <Icon size={15} />
+                  ) : (
+                    <span className="text-xs font-semibold">{i + 1}</span>
+                  )}
+                </span>
+                <span className="text-[11px] font-semibold leading-tight text-pine-900 sm:text-xs">
+                  {step.title}
+                </span>
+                <span className="text-[10px] leading-tight text-pine-700 sm:text-[11px]">
+                  {step.hint}
+                </span>
+              </div>
+              {i < steps.length - 1 && (
+                <span
+                  className={`mt-4 h-0.5 flex-1 rounded-full ${line[steps[i].variant]}`}
+                />
+              )}
+            </Fragment>
+          );
+        })}
+      </div>
     </div>
   );
 }
 
 function InfoTile({ icon: Icon, label, children }) {
   return (
-    <div className="rounded-lg border border-pine-900/10 bg-mist/40 p-3">
-      <p className="flex items-center gap-1.5 text-xs font-semibold text-pine-700">
-        <Icon size={13} /> {label}
-      </p>
-      <div className="mt-1 text-sm text-pine-900">{children}</div>
+    <div className="rounded-2xl border border-pine-900/10 bg-mist/40 p-4">
+      <div className="flex items-center gap-2">
+        <span className="rounded-lg bg-white p-1.5 text-jade-700 ring-1 ring-pine-900/10">
+          <Icon size={14} />
+        </span>
+        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-pine-700">
+          {label}
+        </p>
+      </div>
+      <div className="mt-2 break-words text-sm text-pine-950">{children}</div>
     </div>
   );
 }
@@ -176,10 +184,10 @@ function AppointmentCard({ appointment }) {
     }[statusKey] || { title: "Appointment", message: "" };
 
   return (
-    <article className="rounded-xl border border-pine-900/10 p-4">
+    <article className="rounded-[24px] border border-pine-900/10 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-28px_rgba(18,53,42,0.45)]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-pine-900 font-display text-sm font-semibold text-amber2">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-jade-600 to-pine-900 font-display text-sm font-semibold text-white shadow-md shadow-pine-900/15 ring-4 ring-white/80">
             {initialsOf(doctor?.name)}
           </div>
           <div className="min-w-0">
@@ -195,7 +203,7 @@ function AppointmentCard({ appointment }) {
       </div>
 
       {statusKey === "approved" ? (
-        <div className="mt-4 flex items-start gap-2 rounded-xl border border-green-200 bg-green-50 p-3 text-green-800">
+        <div className="mt-4 flex items-start gap-2 rounded-2xl border border-green-200 bg-green-50 p-4 text-green-800">
           <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
           <div>
             <p className="font-semibold">Approved</p>
@@ -206,7 +214,7 @@ function AppointmentCard({ appointment }) {
           </div>
         </div>
       ) : (
-        <div className={`mt-4 rounded-xl border p-3 ${statusStyle.banner}`}>
+        <div className={`mt-4 rounded-2xl border p-4 ${statusStyle.banner}`}>
           <div className="flex items-start gap-2">
             <StatusIcon size={18} className="mt-0.5 shrink-0" />
             <div>
@@ -369,36 +377,70 @@ export default function PatientDashboard() {
   const doctorList = doctors.data?.data || [];
 
   return (
-    <>
-      <PageHeader
-        title="Patient Dashboard"
-        subtitle={`Welcome, ${user?.name || "Patient"}. Manage your profile and appointments.`}
-      />
-
-      <div className="grid gap-6">
-        <section className="panel p-6">
-          <div className="mb-4 flex items-center gap-2">
-            <div className="grid h-10 w-10 place-items-center rounded-lg bg-jade-50 text-jade-700">
-              <UserRound size={20} />
+    <div className="space-y-6">
+      <section className="page-hero relative overflow-hidden rounded-[28px] border border-pine-900/10 bg-white/75 p-6 shadow-[0_20px_60px_-30px_rgba(18,53,42,0.35)] sm:p-8">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(26,122,94,0.14),_transparent_34%),radial-gradient(circle_at_bottom_left,_rgba(59,130,246,0.08),_transparent_28%)]" />
+        <div className="relative">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-jade-200 bg-jade-50/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-jade-800">
+            <Activity size={13} /> Patient portal
+          </div>
+          <PageHeader
+            title="Patient Dashboard"
+            subtitle={`Welcome, ${user?.name || "Patient"}. Manage your profile and appointments.`}
+          />
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="stat-tile rounded-2xl border border-pine-900/10 bg-white/80 p-4 backdrop-blur">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-pine-700">Requests</p>
+                <span className="rounded-xl bg-jade-50 p-2 text-jade-700"><ClipboardList size={16} /></span>
+              </div>
+              <p className="mt-3 text-3xl font-semibold text-pine-950">{appointments.length}</p>
+              <p className="mt-1 text-xs text-pine-700">doctors contacted</p>
             </div>
-            <div>
-              <h2 className="font-display text-xl font-semibold text-pine-950">
-                My personal information
-              </h2>
-              <p className="text-sm text-pine-700">
-                View and update your details.
-              </p>
+            <div className="stat-tile rounded-2xl border border-pine-900/10 bg-white/80 p-4 backdrop-blur">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-pine-700">Approved</p>
+                <span className="rounded-xl bg-emerald-50 p-2 text-emerald-700"><CheckCircle2 size={16} /></span>
+              </div>
+              <p className="mt-3 text-3xl font-semibold text-pine-950">{appointments.filter((a) => statusKeyOf(a) === "approved").length}</p>
+              <p className="mt-1 text-xs text-pine-700">ready to connect</p>
+            </div>
+            <div className="stat-tile rounded-2xl border border-pine-900/10 bg-white/80 p-4 backdrop-blur">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-pine-700">Pending</p>
+                <span className="rounded-xl bg-amber-50 p-2 text-amber-700"><Clock size={16} /></span>
+              </div>
+              <p className="mt-3 text-3xl font-semibold text-pine-950">{appointments.filter((a) => statusKeyOf(a) === "pending").length}</p>
+              <p className="mt-1 text-xs text-pine-700">awaiting doctor review</p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="panel overflow-hidden rounded-[28px] border border-pine-900/10 shadow-[0_16px_50px_-32px_rgba(18,53,42,0.35)]">
+        <div className="flex items-start gap-3 border-b border-pine-900/10 bg-gradient-to-b from-mist/80 to-white p-5 sm:p-6">
+          <span className="rounded-2xl bg-jade-50 p-2.5 text-jade-700 ring-1 ring-jade-100">
+            <UserRound size={20} />
+          </span>
+          <div>
+            <h2 className="font-display text-2xl font-semibold text-pine-950">
+              My personal information
+            </h2>
+            <p className="mt-1 text-sm text-pine-700">
+              View and update your details.
+            </p>
+          </div>
+        </div>
+        <div className="p-5 sm:p-6">
           {me.isLoading ? (
-            <div className="skeleton h-56 w-full" />
+            <div className="skeleton h-56 w-full rounded-2xl" />
           ) : me.error ? (
             <ErrorState error={me.error} onRetry={me.refetch} />
           ) : (
-            <form onSubmit={onSave} className="space-y-4">
+            <form onSubmit={onSave} className="space-y-5">
               <Field label="Full name">
                 <input
-                  className="input"
+                  className="input !rounded-xl"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   required
@@ -407,7 +449,7 @@ export default function PatientDashboard() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Phone">
                   <input
-                    className="input"
+                    className="input !rounded-xl"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     placeholder="+880..."
@@ -415,7 +457,7 @@ export default function PatientDashboard() {
                 </Field>
                 <Field label="Age">
                   <input
-                    className="input"
+                    className="input !rounded-xl"
                     type="number"
                     min="0"
                     max="130"
@@ -425,7 +467,7 @@ export default function PatientDashboard() {
                 </Field>
                 <Field label="Gender">
                   <select
-                    className="input"
+                    className="input !rounded-xl"
                     value={form.gender}
                     onChange={(e) =>
                       setForm({ ...form, gender: e.target.value })
@@ -439,7 +481,7 @@ export default function PatientDashboard() {
                 </Field>
                 <Field label="Address">
                   <input
-                    className="input"
+                    className="input !rounded-xl"
                     value={form.address}
                     onChange={(e) =>
                       setForm({ ...form, address: e.target.value })
@@ -448,12 +490,13 @@ export default function PatientDashboard() {
                   />
                 </Field>
               </div>
-              <div className="rounded-lg bg-mist px-4 py-3 text-sm text-pine-800">
+              <div className="flex items-center gap-2 rounded-2xl border border-pine-900/10 bg-mist/50 px-4 py-3 text-sm text-pine-800">
+                <Mail size={15} className="shrink-0 text-jade-700" />
                 <span className="font-medium">Email:</span> {user?.email}
               </div>
-              <div className="flex justify-end">
+              <div className="flex justify-end border-t border-pine-900/10 pt-5">
                 <button
-                  className="btn-primary"
+                  className="btn-primary !rounded-xl !px-5 !py-2.5 shadow-lg shadow-pine-900/10"
                   disabled={saveProfile.isPending}
                 >
                   {saveProfile.isPending ? "Saving..." : "Save information"}
@@ -461,41 +504,43 @@ export default function PatientDashboard() {
               </div>
             </form>
           )}
-        </section>
+        </div>
+      </section>
 
-        <section id="appointment" className="panel scroll-mt-24 p-6">
-          <div className="mb-5 flex items-start justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <div className="grid h-10 w-10 place-items-center rounded-lg bg-jade-50 text-jade-700">
-                <Stethoscope size={20} />
-              </div>
-              <div>
-                <h2 className="font-display text-xl font-semibold text-pine-950">
-                  My Appointment
-                </h2>
-                <p className="text-sm text-pine-700">
-                  Track the status of every doctor you have requested
-                  (Approved/Pending/Rejected).
-                </p>
-              </div>
+      <section id="appointment" className="panel scroll-mt-24 overflow-hidden rounded-[28px] border border-pine-900/10 shadow-[0_16px_50px_-32px_rgba(18,53,42,0.35)]">
+        <div className="flex flex-col gap-4 border-b border-pine-900/10 bg-gradient-to-b from-mist/80 to-white p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
+          <div className="flex items-start gap-3">
+            <span className="rounded-2xl bg-jade-50 p-2.5 text-jade-700 ring-1 ring-jade-100">
+              <Stethoscope size={20} />
+            </span>
+            <div>
+              <h2 className="font-display text-2xl font-semibold text-pine-950">
+                My Appointment
+              </h2>
+              <p className="mt-1 text-sm text-pine-700">
+                Track the status of every doctor you have requested
+                (Approved/Pending/Rejected).
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={() => appt.refetch()}
-              disabled={appt.isFetching}
-              className="btn-ghost !px-3 !py-1.5 text-xs"
-              title="Refresh status"
-            >
-              <RefreshCw
-                size={14}
-                className={appt.isFetching ? "animate-spin" : ""}
-              />
-              Refresh
-            </button>
           </div>
+          <button
+            type="button"
+            onClick={() => appt.refetch()}
+            disabled={appt.isFetching}
+            className="btn-ghost !rounded-xl !px-3 !py-1.5 text-xs"
+            title="Refresh status"
+          >
+            <RefreshCw
+              size={14}
+              className={appt.isFetching ? "animate-spin" : ""}
+            />
+            Refresh
+          </button>
+        </div>
 
+        <div className="p-5 sm:p-6">
           {appt.isLoading ? (
-            <div className="skeleton h-48 w-full" />
+            <div className="skeleton h-48 w-full rounded-2xl" />
           ) : appt.error ? (
             <ErrorState error={appt.error} onRetry={appt.refetch} />
           ) : (
@@ -510,8 +555,8 @@ export default function PatientDashboard() {
                   ))}
                 </div>
               ) : (
-                <div className="flex flex-col items-center rounded-xl border border-dashed border-pine-900/15 px-6 py-9 text-center">
-                  <div className="grid h-12 w-12 place-items-center rounded-full bg-mist text-pine-700">
+                <div className="flex flex-col items-center rounded-[24px] border border-dashed border-pine-900/15 bg-mist/30 px-6 py-10 text-center">
+                  <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white text-jade-700 shadow-sm ring-1 ring-pine-900/10">
                     <CalendarDays size={22} />
                   </div>
                   <p className="mt-3 font-medium text-pine-950">
@@ -525,71 +570,73 @@ export default function PatientDashboard() {
               )}
             </div>
           )}
-        </section>
+        </div>
+      </section>
 
-        <section className="panel p-6">
-          <div className="mb-5 flex items-center gap-2">
-            <div className="grid h-10 w-10 place-items-center rounded-lg bg-jade-50 text-jade-700">
-              <Send size={20} />
-            </div>
-            <div>
-              <h2 className="font-display text-xl font-semibold text-pine-950">
-                Request appointments
-              </h2>
-              <p className="text-sm text-pine-700">
-                Select one or more doctors and send appointment requests to each
-                of them. You can track every doctor separately above.
-              </p>
-            </div>
+      <section className="panel overflow-hidden rounded-[28px] border border-pine-900/10 shadow-[0_16px_50px_-32px_rgba(18,53,42,0.35)]">
+        <div className="flex items-start gap-3 border-b border-pine-900/10 bg-gradient-to-b from-mist/80 to-white p-5 sm:p-6">
+          <span className="rounded-2xl bg-jade-50 p-2.5 text-jade-700 ring-1 ring-jade-100">
+            <Send size={20} />
+          </span>
+          <div>
+            <h2 className="font-display text-2xl font-semibold text-pine-950">
+              Request appointments
+            </h2>
+            <p className="mt-1 text-sm text-pine-700">
+              Select one or more doctors and send appointment requests to each
+              of them. You can track every doctor separately above.
+            </p>
           </div>
-          <form onSubmit={onRequest} className="space-y-4">
+        </div>
+        <div className="p-5 sm:p-6">
+          <form onSubmit={onRequest} className="space-y-5">
             <div>
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <p className="text-sm font-medium text-pine-900">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-semibold text-pine-950">
                   Choose doctors
                 </p>
-                <span className="text-xs text-pine-700">
+                <span className="rounded-full bg-mist px-2.5 py-1 text-xs font-medium text-pine-700">
                   {req.doctorIds.length} selected
                 </span>
               </div>
               {doctors.isLoading ? (
-                <div className="skeleton h-32 w-full" />
+                <div className="skeleton h-32 w-full rounded-2xl" />
               ) : doctors.error ? (
                 <ErrorState error={doctors.error} onRetry={doctors.refetch} />
               ) : doctorList.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-pine-900/15 px-4 py-6 text-center text-sm text-pine-700">
+                <p className="rounded-2xl border border-dashed border-pine-900/15 bg-mist/30 px-4 py-6 text-center text-sm text-pine-700">
                   No doctors are available right now.
                 </p>
               ) : (
-                <div className="grid max-h-72 gap-2 overflow-y-auto rounded-lg border border-pine-900/10 bg-white p-2 sm:grid-cols-2">
+                <div className="grid max-h-72 gap-3 overflow-y-auto rounded-[24px] border border-pine-900/10 bg-mist/30 p-3 sm:grid-cols-2 xl:grid-cols-3">
                   {doctorList.map((d) => {
                     const activeStatus = requestedStatus.get(String(d._id));
                     const selected = req.doctorIds.includes(d._id);
                     return (
                       <label
                         key={d._id}
-                        className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors ${
+                        className={`flex cursor-pointer items-start gap-3 rounded-2xl border bg-white p-4 transition-all ${
                           activeStatus
                             ? "cursor-not-allowed border-pine-900/10 bg-mist/40 opacity-70"
                             : selected
-                              ? "border-jade-600 bg-jade-50/60"
-                              : "border-pine-900/10 hover:bg-mist/50"
+                              ? "border-jade-600 bg-jade-50/60 shadow-sm ring-1 ring-jade-600/20"
+                              : "border-pine-900/10 hover:border-jade-500/40 hover:bg-jade-50/40"
                         }`}
                       >
                         <input
                           type="checkbox"
-                          className="h-4 w-4 accent-jade-600"
+                          className="mt-0.5 h-4 w-4 shrink-0 accent-jade-600"
                           checked={selected}
                           disabled={!!activeStatus}
                           onChange={() => toggleDoctor(d._id)}
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate font-medium text-pine-950">
+                          <p className="truncate font-semibold text-pine-950">
                             {d.name}
                           </p>
-                          <p className="truncate text-xs text-pine-700">
+                          <p className="mt-1 truncate text-xs text-pine-700">
                             {d.specialization || "Doctor"}
-                            {d.hospital ? ` · ${d.hospital}` : ""}
+                            {d.hospital ? ` — ${d.hospital}` : ""}
                           </p>
                         </div>
                         {activeStatus && <StatusBadge status={activeStatus} />}
@@ -602,7 +649,7 @@ export default function PatientDashboard() {
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Condition / reason (optional)">
                 <input
-                  className="input"
+                  className="input !rounded-xl"
                   value={req.condition}
                   onChange={(e) => setReq({ ...req, condition: e.target.value })}
                   placeholder="e.g. Fever, checkup"
@@ -610,7 +657,7 @@ export default function PatientDashboard() {
               </Field>
               <Field label="Notes (optional)">
                 <textarea
-                  className="input"
+                  className="input !rounded-xl"
                   rows={2}
                   value={req.notes}
                   onChange={(e) => setReq({ ...req, notes: e.target.value })}
@@ -618,13 +665,13 @@ export default function PatientDashboard() {
                 />
               </Field>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-pine-900/10 pt-5">
               <p className="text-xs text-pine-700">
                 Doctors that already have a pending or approved request are
                 disabled.
               </p>
               <button
-                className="btn-primary"
+                className="btn-primary !rounded-xl !px-5 !py-2.5 shadow-lg shadow-pine-900/10"
                 disabled={requestAppt.isPending || !req.doctorIds.length}
               >
                 <Send size={15} />
@@ -634,8 +681,8 @@ export default function PatientDashboard() {
               </button>
             </div>
           </form>
-        </section>
-      </div>
-    </>
+        </div>
+      </section>
+    </div>
   );
 }

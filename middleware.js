@@ -70,4 +70,8 @@ export function middleware(req) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ['/((?!_next|favicon.ico|api).*)'] };
+export const config = {
+  matcher: [
+    '/((?!_next|api|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest|opengraph-image|twitter-image|icon|apple-icon|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|woff2?)).*)',
+  ],
+};

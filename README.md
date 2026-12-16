@@ -7,9 +7,17 @@ Doctor Tracker is a secure admin portal for hospital teams to manage doctors and
 1. Start MongoDB and the backend first (see `doctor-tracker-backend/README.md`; run `npm run seed`).
 2. Requires Node 18+.
 3. `npm install`
-4. `cp .env.example .env.local` (set `NEXT_PUBLIC_API_URL`, default `http://localhost:5000/api`).
+4. `cp .env.example .env.local` (local API defaults to `/api`, proxied to `http://localhost:5000`).
 5. `npm run dev` and open http://localhost:3000
 6. Sign in with `admin@doctortracker.com` / `Admin@12345`.
+
+## Vercel Deployment
+Set these Vercel environment variables for the deployed app:
+- `NEXT_PUBLIC_SITE_URL`: your public frontend URL, e.g. `https://doctor-forend.vercel.app`
+- `BACKEND_URL`: the deployed Express API base URL, e.g. `https://doctor-backend-updetede.vercel.app`
+- `NEXT_PUBLIC_API_URL`: `/api` (uses the Next.js rewrite to `BACKEND_URL`)
+
+SEO, Open Graph, Twitter cards, `robots.txt`, `sitemap.xml`, the web manifest, and generated share-preview images are served automatically. Facebook, Messenger, WhatsApp, and LinkedIn will show the MedTrack title, description, website name, and cover image after redeploying.
 
 Run both apps on `localhost` in development so the auth cookie is shared (ports do not matter).
 

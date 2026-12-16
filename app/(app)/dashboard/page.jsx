@@ -14,6 +14,11 @@ import {
   Building2,
   Phone,
   Mail,
+  Sparkles,
+  Clock3,
+  CheckCircle2,
+  XCircle,
+  CalendarDays,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -47,34 +52,49 @@ const short = (d) =>
 
 function Stat({ icon: Icon, label, value, loading }) {
   return (
-    <div className="panel flex items-center gap-4 p-5">
-      <div className="grid h-11 w-11 place-items-center rounded-lg bg-jade-50 text-jade-700">
-        <Icon size={20} />
+    <div className="stat-tile rounded-2xl border border-pine-900/10 bg-white/80 p-4 backdrop-blur">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-pine-700">
+          {label}
+        </p>
+        <span className="rounded-xl bg-jade-50 p-2 text-jade-700">
+          <Icon size={16} />
+        </span>
       </div>
-      <div>
-        <p className="text-sm text-pine-700">{label}</p>
-        {loading ? (
-          <div className="skeleton mt-1 h-7 w-16" />
-        ) : (
-          <p className="font-display text-3xl font-semibold">{value}</p>
-        )}
-      </div>
+      {loading ? (
+        <div className="skeleton mt-4 h-8 w-20 rounded-xl" />
+      ) : (
+        <p className="mt-4 font-display text-3xl font-semibold text-pine-950">
+          {value}
+        </p>
+      )}
     </div>
   );
 }
 
 function Card({ title, children, className = "" }) {
   return (
-    <section className={`panel p-5 ${className}`}>
-      <h2 className="mb-4 font-display text-lg font-semibold">{title}</h2>
-      <div className="h-64">{children}</div>
+    <section
+      className={`panel overflow-hidden rounded-[28px] border border-pine-900/10 shadow-[0_16px_50px_-32px_rgba(18,53,42,0.35)] ${className}`}
+    >
+      <div className="border-b border-pine-900/10 bg-gradient-to-b from-mist/70 to-white px-5 py-4">
+        <h2 className="font-display text-lg font-semibold text-pine-950">
+          {title}
+        </h2>
+      </div>
+      <div className="p-4 sm:p-5">
+        <div className="h-64">{children}</div>
+      </div>
     </section>
   );
 }
 
 const Empty = () => (
-  <div className="grid h-full place-items-center text-sm text-pine-700">
-    No data for this period yet
+  <div className="grid h-full place-items-center text-center text-sm text-pine-700">
+    <div>
+      <CalendarDays size={22} className="mx-auto mb-2 text-pine-700/50" />
+      No data for this period yet
+    </div>
   </div>
 );
 
@@ -117,161 +137,165 @@ export default function Dashboard() {
   const t = data?.totals;
 
   return (
-    <>
-      <PageHeader
-        title="Dashboard"
-        subtitle={
-          isDoctor
-            ? "Your own patients and appointments overview"
-            : "How doctors and patients are trending across your network"
-        }
-      >
-        <select
-          className="input !w-auto"
-          value={days}
-          onChange={(e) => setDays(+e.target.value)}
-          aria-label="Date range"
-        >
-          <option value={7}>Last 7 days</option>
-          <option value={30}>Last 30 days</option>
-          <option value={90}>Last 90 days</option>
-        </select>
-      </PageHeader>
+    <div className="space-y-6">
+      <section className="page-hero relative overflow-hidden rounded-[28px] border border-pine-900/10 bg-white/75 p-6 shadow-[0_20px_60px_-30px_rgba(18,53,42,0.35)] sm:p-8">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(26,122,94,0.16),_transparent_34%),radial-gradient(circle_at_bottom_left,_rgba(217,164,65,0.12),_transparent_28%)]" />
+        <div className="relative">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-jade-200 bg-jade-50/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-jade-800">
+            <Sparkles size={13} /> {isDoctor ? "Clinical command center" : "Executive analytics"}
+          </div>
+          <PageHeader
+            title="Dashboard"
+            subtitle={
+              isDoctor
+                ? "Your own patients and appointments overview"
+                : "How doctors and patients are trending across your network"
+            }
+          >
+            <div className="inline-flex items-center gap-2 rounded-xl border border-pine-900/10 bg-white px-3 py-1.5 shadow-sm">
+              <CalendarDays size={15} className="text-jade-700" />
+              <select
+                className="input !w-auto !border-0 !bg-transparent !px-0 !py-1 !shadow-none"
+                value={days}
+                onChange={(e) => setDays(+e.target.value)}
+                aria-label="Date range"
+              >
+                <option value={7}>Last 7 days</option>
+                <option value={30}>Last 30 days</option>
+                <option value={90}>Last 90 days</option>
+              </select>
+            </div>
+          </PageHeader>
+          {!error && (
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {!isDoctor && (
+                <Stat icon={Stethoscope} label="Total doctors" value={t?.doctors} loading={isLoading} />
+              )}
+              <Stat icon={Users} label={isDoctor ? "My patients" : "Total patients"} value={t?.patients} loading={isLoading} />
+              <Stat icon={UserPlus} label={`New patients (${days}d)`} value={t?.newPatients} loading={isLoading} />
+              {!isDoctor && (
+                <Stat icon={Activity} label="Patients per doctor" value={t?.avgPerDoctor} loading={isLoading} />
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+
       {error ? (
-        <div className="panel">
+        <div className="panel rounded-[28px] border border-pine-900/10">
           <ErrorState error={error} onRetry={refetch} />
         </div>
       ) : (
         <div className="space-y-6">
           {isDoctor && (
-            <section className="panel p-6">
-              <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <h2 className="font-display text-xl font-semibold text-pine-950">
-                    My doctor details
-                  </h2>
-                  <p className="mt-1 text-sm text-pine-700">
-                    Complete/update your profile and submit for admin approval.
-                  </p>
+            <section className="panel overflow-hidden rounded-[28px] border border-pine-900/10 shadow-[0_16px_50px_-32px_rgba(18,53,42,0.35)]">
+              <div className="flex flex-col gap-4 border-b border-pine-900/10 bg-gradient-to-b from-mist/80 to-white p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
+                <div className="flex items-start gap-3">
+                  <span className="rounded-2xl bg-jade-50 p-2.5 text-jade-700 ring-1 ring-jade-100">
+                    <Stethoscope size={18} />
+                  </span>
+                  <div>
+                    <h2 className="font-display text-2xl font-semibold text-pine-950">
+                      My doctor details
+                    </h2>
+                    <p className="mt-1 text-sm text-pine-700">
+                      Complete/update your profile and submit for admin approval.
+                    </p>
+                  </div>
                 </div>
                 <span
-                  className={`inline-flex w-fit rounded-full px-3 py-1 text-xs font-medium capitalize ${me.data?.user?.status === "approved" ? "bg-jade-50 text-jade-700" : me.data?.user?.status === "rejected" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800"}`}
+                  className={`status-pill inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium capitalize ring-1 ring-inset ${me.data?.user?.status === "approved" ? "bg-emerald-50 text-emerald-700 ring-emerald-200" : me.data?.user?.status === "rejected" ? "bg-red-50 text-red-700 ring-red-200" : "bg-amber-50 text-amber-800 ring-amber-200"}`}
                 >
                   {me.data?.user?.status || "pending"}
                 </span>
               </div>
-              {profile.isLoading ? (
-                <div className="skeleton h-56 w-full" />
-              ) : (
-                <div className="grid gap-6 lg:grid-cols-2">
-                  <div className="rounded-xl border border-pine-900/10 bg-mist/40 p-4">
-                    <p className="mb-4 text-sm font-medium text-pine-900">
-                      Current details
-                    </p>
-                    <div className="space-y-3 text-sm">
-                      <div>
-                        <p className="text-xs font-semibold text-pine-700">
-                          Name
-                        </p>
-                        <p className="mt-1">
-                          {profile.data?.data?.name ||
-                            me.data?.user?.name ||
-                            "-"}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-xs font-semibold text-pine-700">
-                          Specialization
-                        </p>
-                        <div className="mt-1">
-                          {profile.data?.data?.specialization ? (
-                            <Badge>{profile.data.data.specialization}</Badge>
-                          ) : (
-                            "-"
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <Building2 size={15} className="mt-0.5 text-pine-700" />
-                        <div>
-                          <p className="text-xs font-semibold text-pine-700">
-                            Hospital
+              <div className="p-5 sm:p-6">
+                {profile.isLoading ? (
+                  <div className="skeleton h-56 w-full rounded-2xl" />
+                ) : (
+                  <div className="grid gap-6 lg:grid-cols-2">
+                    <div className="rounded-[24px] border border-pine-900/10 bg-mist/40 p-5">
+                      <p className="mb-4 text-sm font-semibold text-pine-950">
+                        Current details
+                      </p>
+                      <div className="space-y-3 text-sm">
+                        <div className="rounded-2xl border border-pine-900/10 bg-white/70 p-3">
+                          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-pine-700">
+                            Name
                           </p>
-                          <p className="mt-1">
-                            {profile.data?.data?.hospital || "-"}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <Phone size={15} className="mt-0.5 text-pine-700" />
-                        <div>
-                          <p className="text-xs font-semibold text-pine-700">
-                            Phone
-                          </p>
-                          <p className="mt-1">
-                            {profile.data?.data?.phone || "-"}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <Mail size={15} className="mt-0.5 text-pine-700" />
-                        <div>
-                          <p className="text-xs font-semibold text-pine-700">
-                            Email
-                          </p>
-                          <p className="mt-1 break-all">
-                            {profile.data?.data?.email ||
-                              me.data?.user?.email ||
+                          <p className="mt-1.5 text-pine-950">
+                            {profile.data?.data?.name ||
+                              me.data?.user?.name ||
                               "-"}
                           </p>
                         </div>
+                        <div className="rounded-2xl border border-pine-900/10 bg-white/70 p-3">
+                          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-pine-700">
+                            Specialization
+                          </p>
+                          <div className="mt-2">
+                            {profile.data?.data?.specialization ? (
+                              <Badge>{profile.data.data.specialization}</Badge>
+                            ) : (
+                              "-"
+                            )}
+                          </div>
+                        </div>
+                        {[
+                          [Building2, "Hospital", profile.data?.data?.hospital],
+                          [Phone, "Phone", profile.data?.data?.phone],
+                          [Mail, "Email", profile.data?.data?.email || me.data?.user?.email || "-"],
+                        ].map(([Icon, label, value]) => (
+                          <div key={label} className="flex items-start gap-3 rounded-2xl border border-pine-900/10 bg-white/70 p-3">
+                            <span className="rounded-xl bg-jade-50 p-2 text-jade-700">
+                              <Icon size={15} />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-pine-700">
+                                {label}
+                              </p>
+                              <p className="mt-1.5 break-words text-pine-950">{value || "-"}</p>
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
-                  </div>
-                  <div>
-                    <p className="mb-4 text-sm font-medium text-pine-900">
-                      {profile.data?.data
-                        ? "Update profile"
-                        : "Complete profile"}
-                    </p>
-                    <DoctorForm
-                      doctor={
-                        profile.data?.data || {
-                          name: me.data?.user?.name || "",
-                          email: me.data?.user?.email || "",
+                    <div className="rounded-[24px] border border-pine-900/10 bg-white p-5 shadow-sm">
+                      <p className="mb-4 text-sm font-semibold text-pine-950">
+                        {profile.data?.data
+                          ? "Update profile"
+                          : "Complete profile"}
+                      </p>
+                      <DoctorForm
+                        doctor={
+                          profile.data?.data || {
+                            name: me.data?.user?.name || "",
+                            email: me.data?.user?.email || "",
+                          }
                         }
-                      }
-                      lockEmail
-                      hideCancel
-                      onSubmit={(v) => saveProfile.mutateAsync(v)}
-                    />
+                        lockEmail
+                        hideCancel
+                        onSubmit={(v) => saveProfile.mutateAsync(v)}
+                      />
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </section>
           )}
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {!isDoctor && (
-              <Stat icon={Stethoscope} label="Total doctors" value={t?.doctors} loading={isLoading} />
-            )}
-            <Stat icon={Users} label={isDoctor ? "My patients" : "Total patients"} value={t?.patients} loading={isLoading} />
-            <Stat icon={UserPlus} label={`New patients (${days}d)`} value={t?.newPatients} loading={isLoading} />
-            {!isDoctor && (
-              <Stat icon={Activity} label="Patients per doctor" value={t?.avgPerDoctor} loading={isLoading} />
-            )}
-          </div>
 
           {isDoctor && (
-            <section className="panel">
-              <div className="flex flex-col gap-3 border-b border-pine-900/10 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <section className="panel overflow-hidden rounded-[28px] border border-pine-900/10 shadow-[0_16px_50px_-32px_rgba(18,53,42,0.35)]">
+              <div className="flex flex-col gap-4 border-b border-pine-900/10 bg-gradient-to-b from-mist/80 to-white p-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="font-display text-xl font-semibold text-pine-950">Patient Management</h2>
+                  <h2 className="font-display text-2xl font-semibold text-pine-950">Patient Management</h2>
                   <p className="mt-1 text-sm text-pine-700">View and manage appointment requests from your patients.</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {[['','All Patients'],['approved','Approved'],['pending','Pending']].map(([val,label]) => (
-                    <button key={label} onClick={() => setPtab(val)}
-                      className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${ptab === val ? 'bg-pine-900 text-white' : 'bg-mist text-pine-800 hover:bg-pine-900/10'}`}>
+                  {[['', 'All Patients', Users], ['approved', 'Approved', CheckCircle2], ['pending', 'Pending', Clock3]].map(([val, label, Icon]) => (
+                    <button key={label} onClick={() => setPtab(val)} aria-pressed={ptab === val}
+                      className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${ptab === val ? 'bg-pine-950 text-white shadow-md shadow-pine-900/10' : 'bg-white text-pine-700 ring-1 ring-pine-900/10 hover:bg-jade-50 hover:text-jade-800'}`}>
+                      <Icon size={15} />
                       {label}
                     </button>
                   ))}
@@ -279,21 +303,36 @@ export default function Dashboard() {
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[680px]">
-                  <thead className="bg-mist/60"><tr><th className="th">Patient</th><th className="th">Condition</th><th className="th">Admitted</th><th className="th">Status</th><th className="th text-right">Action</th></tr></thead>
-                  <tbody className="divide-y divide-pine-900/10">
-                    {patients.isLoading ? Array.from({length:4}).map((_,i)=><tr key={i}><td className="td" colSpan={5}><div className="skeleton h-5 w-full" /></td></tr>)
+                  <thead className="bg-mist/70"><tr><th className="th">Patient</th><th className="th">Condition</th><th className="th">Admitted</th><th className="th">Status</th><th className="th text-right">Action</th></tr></thead>
+                  <tbody className="divide-y divide-pine-900/10 bg-white">
+                    {patients.isLoading ? Array.from({length:4}).map((_,i)=><tr key={i}><td className="td" colSpan={5}><div className="skeleton h-5 w-full rounded-xl" /></td></tr>)
                     : (patients.data?.data || []).length === 0 ? <tr><td className="td text-pine-700" colSpan={5}>No patients found.</td></tr>
                     : (patients.data?.data || []).map((p) => (
-                      <tr key={p._id} className="hover:bg-mist/50">
-                        <td className="td"><div className="font-medium">{p.name}</div><div className="text-xs text-pine-700 capitalize">{p.age} / {p.gender}{p.phone ? ` ? ${p.phone}` : ''}</div></td>
+                      <tr key={p._id} className="transition-colors hover:bg-jade-50/30">
+                        <td className="td">
+                          <div className="flex items-center gap-3">
+                            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-mist text-xs font-semibold text-pine-800 ring-1 ring-pine-900/10">
+                              {p.name?.split(" ").slice(0, 2).map((n) => n[0]).join("")}
+                            </div>
+                            <div>
+                              <div className="font-semibold text-pine-950">{p.name}</div>
+                              <div className="mt-0.5 text-xs text-pine-700 capitalize">{p.age} / {p.gender}{p.phone ? ` ? ${p.phone}` : ''}</div>
+                            </div>
+                          </div>
+                        </td>
                         <td className="td"><Badge>{p.condition}</Badge></td>
-                        <td className="td whitespace-nowrap">{new Date(p.admittedAt).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}</td>
-                        <td className="td"><span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium capitalize ${p.appointmentStatus === 'approved' ? 'bg-green-100 text-green-700' : p.appointmentStatus === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}`}>{p.appointmentStatus || 'pending'}</span></td>
+                        <td className="td whitespace-nowrap text-pine-700">{new Date(p.admittedAt).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}</td>
+                        <td className="td">
+                          <span className={`status-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium capitalize ring-1 ring-inset ${p.appointmentStatus === 'approved' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : p.appointmentStatus === 'rejected' ? 'bg-red-50 text-red-700 ring-red-200' : 'bg-amber-50 text-amber-800 ring-amber-200'}`}>
+                            <span className={`h-1.5 w-1.5 rounded-full ${p.appointmentStatus === 'approved' ? 'bg-emerald-500' : p.appointmentStatus === 'rejected' ? 'bg-red-500' : 'bg-amber-500'}`} />
+                            {p.appointmentStatus || 'pending'}
+                          </span>
+                        </td>
                         <td className="td"><div className="flex justify-end gap-2">
-                          {p.appointmentStatus !== 'approved' && <button className="btn-primary !px-3 !py-1.5 text-xs" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ id: p._id, appointmentStatus: 'approved' })}>Approve</button>}
-                          {p.appointmentStatus !== 'rejected' && p.appointmentStatus !== 'approved' && <button className="btn-ghost !px-3 !py-1.5 text-xs" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ id: p._id, appointmentStatus: 'rejected' })}>Reject</button>}
-                          {p.appointmentStatus === 'approved' && <span className="text-xs font-medium text-green-700">Approved</span>}
-                          {p.appointmentStatus === 'rejected' && <span className="text-xs font-medium text-red-600">Rejected</span>}
+                          {p.appointmentStatus !== 'approved' && <button className="btn-primary !rounded-xl !px-3 !py-1.5 text-xs" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ id: p._id, appointmentStatus: 'approved' })}><CheckCircle2 size={13} /> Approve</button>}
+                          {p.appointmentStatus !== 'rejected' && p.appointmentStatus !== 'approved' && <button className="btn-ghost !rounded-xl !px-3 !py-1.5 text-xs hover:!bg-red-50 hover:!text-red-700" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ id: p._id, appointmentStatus: 'rejected' })}><XCircle size={13} /> Reject</button>}
+                          {p.appointmentStatus === 'approved' && <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700"><CheckCircle2 size={13} /> Approved</span>}
+                          {p.appointmentStatus === 'rejected' && <span className="inline-flex items-center gap-1 text-xs font-medium text-red-600"><XCircle size={13} /> Rejected</span>}
                         </div></td>
                       </tr>
                     ))}
@@ -302,6 +341,17 @@ export default function Dashboard() {
               </div>
             </section>
           )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-pine-700">Insights</p>
+              <h2 className="font-display text-2xl font-semibold text-pine-950">Trends &amp; distribution</h2>
+            </div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-pine-700 ring-1 ring-pine-900/10">
+              <CalendarDays size={13} /> Last {days} days
+            </span>
+          </div>
+
           <div className="grid gap-6 lg:grid-cols-3">
             <Card title="Patients admitted over time" className="lg:col-span-2">
               <ResponsiveContainer>
@@ -462,6 +512,6 @@ export default function Dashboard() {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

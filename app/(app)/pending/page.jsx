@@ -1,7 +1,15 @@
 ﻿"use client";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { Clock, CheckCircle2, XCircle } from "lucide-react";
+import {
+  Clock,
+  CheckCircle2,
+  XCircle,
+  Shield,
+  Inbox,
+  ClipboardList,
+  ArrowRight,
+} from "lucide-react";
 import { api } from "@/lib/api";
 import { PageHeader } from "@/components/ui";
 
@@ -41,38 +49,104 @@ export default function PendingPage() {
   const s = map[status] || map.pending;
   const Icon = s.icon;
 
+  const accent =
+    status === "approved"
+      ? "from-jade-700 to-pine-950"
+      : status === "rejected"
+        ? "from-red-700 to-pine-950"
+        : "from-pine-950 to-jade-700";
+
   return (
-    <>
-      <PageHeader
-        title="Doctor account status"
-        subtitle="Complete profile, then wait for admin approval"
-      />
-      <div className="panel max-w-2xl p-8">
-        <div
-          className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-mist ${s.tone}`}
-        >
-          <Icon size={24} />
-        </div>
-        <h2 className="font-display text-2xl font-semibold text-pine-950">
-          {s.title}
-        </h2>
-        <p className="mt-3 text-sm leading-6 text-pine-800/75">{s.text}</p>
-        <div className="mt-6 space-y-3 rounded-lg bg-mist px-4 py-3 text-sm text-pine-800">
-          <div>
-            <span className="font-medium">Approval status:</span>{" "}
-            <span className="capitalize">{status}</span>
+    <div className="space-y-6">
+      <section className="page-hero relative overflow-hidden rounded-[28px] border border-pine-900/10 bg-white/75 p-6 shadow-[0_20px_60px_-30px_rgba(18,53,42,0.35)] sm:p-8">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(26,122,94,0.16),_transparent_34%),radial-gradient(circle_at_bottom_left,_rgba(217,164,65,0.12),_transparent_28%)]" />
+        <div className="relative">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-jade-200 bg-jade-50/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-jade-800">
+            <Shield size={13} /> Doctor account status
           </div>
-          <div>
-            <span className="font-medium">Profile:</span>{" "}
-            {hasProfile ? "Completed" : "Not completed"}
+          <PageHeader
+            title="Doctor account status"
+            subtitle="Complete profile, then wait for admin approval"
+          />
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-3xl">
+        <section className="panel overflow-hidden rounded-[30px] border border-pine-900/10 shadow-[0_20px_60px_-32px_rgba(18,53,42,0.4)]">
+          <div className={`relative overflow-hidden bg-gradient-to-br p-6 text-white sm:p-8 ${accent}`}>
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(255,255,255,0.18),_transparent_32%)]" />
+            <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex items-start gap-4">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/20 backdrop-blur">
+                  <Icon size={26} />
+                </span>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">Waiting room</p>
+                  <h2 className="mt-2 font-display text-2xl font-semibold sm:text-3xl">
+                    {s.title}
+                  </h2>
+                  <p className="mt-3 max-w-lg text-sm leading-6 text-white/80">{s.text}</p>
+                </div>
+              </div>
+              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium capitalize text-white ring-1 ring-white/20 backdrop-blur">
+                <span className={`h-1.5 w-1.5 rounded-full bg-white`} />
+                {status}
+              </span>
+            </div>
           </div>
-        </div>
-        <div className="mt-6">
-          <Link href="/doctor/profile" className="btn-primary inline-flex">
-            {hasProfile ? "Update profile" : "Complete profile"}
-          </Link>
-        </div>
+
+          <div className="p-6 sm:p-8">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-2xl border border-pine-900/10 bg-mist/40 p-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-pine-700">Approval status</p>
+                  <span className={`rounded-xl bg-white p-2 shadow-sm ring-1 ring-pine-900/10 ${s.tone}`}>
+                    <Shield size={15} />
+                  </span>
+                </div>
+                <p className="mt-3 text-lg font-semibold capitalize text-pine-950">{status}</p>
+                <p className="mt-1 text-xs text-pine-700">reviewed by an administrator</p>
+              </div>
+              <div className="rounded-2xl border border-pine-900/10 bg-mist/40 p-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-pine-700">Profile</p>
+                  <span className="rounded-xl bg-white p-2 text-jade-700 shadow-sm ring-1 ring-pine-900/10">
+                    <ClipboardList size={15} />
+                  </span>
+                </div>
+                <p className="mt-3 text-lg font-semibold text-pine-950">{hasProfile ? "Completed" : "Not completed"}</p>
+                <p className="mt-1 text-xs text-pine-700">required before approval</p>
+              </div>
+            </div>
+
+            <div className="mt-6 rounded-2xl border border-pine-900/10 bg-white p-5 shadow-sm">
+              <div className="flex items-start gap-3">
+                <span className="rounded-xl bg-jade-50 p-2.5 text-jade-700">
+                  <Inbox size={17} />
+                </span>
+                <div>
+                  <p className="font-semibold text-pine-950">What happens next</p>
+                  <p className="mt-1 text-sm leading-6 text-pine-700">
+                    {hasProfile
+                      ? "Your profile is on file. We are waiting for an administrator decision; check back after approval."
+                      : "Add your professional details first, then an administrator can review and approve your account."}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-pine-900/10 pt-6">
+              <p className="text-xs text-pine-700">
+                Need to make a change? Your profile stays editable until approval.
+              </p>
+              <Link href="/doctor/profile" className="btn-primary !rounded-xl !px-5 !py-3 inline-flex shadow-lg shadow-pine-900/10">
+                {hasProfile ? "Update profile" : "Complete profile"}
+                <ArrowRight size={15} />
+              </Link>
+            </div>
+          </div>
+        </section>
       </div>
-    </>
+    </div>
   );
 }

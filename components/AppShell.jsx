@@ -119,7 +119,7 @@ export default function AppShell({ children }) {
         <p className="truncate text-xs text-white/60">{user?.email || " "}</p>
         <p className="mt-1 text-xs capitalize text-amber2">
           {user?.role}
-          {user?.status && user.role === "doctor" ? ` · ${user.status}` : ""}
+          {user?.status && user.role === "doctor" ? ` — ${user.status}` : ""}
         </p>
         <button
           onClick={logout}
